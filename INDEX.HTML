@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cricket Score Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: #e5e7eb;
+      }
+
+      h1,
+      h2 {
+        text-align: center;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+
+      th,
+      td {
+        border: 1px solid #334155;
+        padding: 8px;
+        text-align: center;
+      }
+
+      th {
+        background: #1e293b;
+      }
+
+      input {
+        width: 90%;
+        padding: 5px;
+        background: #020617;
+        color: white;
+        border: 1px solid #475569;
+      }
+
+      button {
+        padding: 12px 20px;
+        background: #22c55e;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 5px;
+      }
+
+      button:hover {
+        background: #16a34a;
+      }
+
+      .dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .chart-box {
+        background: #020617;
+        padding: 15px;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🏏 Cricket Score Analysis Dashboard</h1>
+
+      <h2>Enter Match Data</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Runs</th>
+            <th>Balls</th>
+            <th>Fours</th>
+            <th>Sixes</th>
+          </tr>
+        </thead>
+        <tbody id="dataTable">
+          <tr>
+            <td><input value="Player 1" /></td>
+            <td><input type="number" value="45" /></td>
+            <td><input type="number" value="30" /></td>
+            <td><input type="number" value="4" /></td>
+            <td><input type="number" value="2" /></td>
+          </tr>
+          <tr>
+            <td><input value="Player 2" /></td>
+            <td><input type="number" value="60" /></td>
+            <td><input type="number" value="38" /></td>
+            <td><input type="number" value="6" /></td>
+            <td><input type="number" value="3" /></td>
+          </tr>
+          <tr>
+            <td><input value="Player 3" /></td>
+            <td><input type="number" value="25" /></td>
+            <td><input type="number" value="20" /></td>
+            <td><input type="number" value="2" /></td>
+            <td><input type="number" value="1" /></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="text-align: center">
+        <button onclick="generateDashboard()">Generate Dashboard</button>
+      </div>
+
+      <hr />
+      <br />
+
+      <div class="dashboard">
+        <div class="chart-box"><canvas id="barChart"></canvas></div>
+        <div class="chart-box"><canvas id="lineChart"></canvas></div>
+        <div class="chart-box"><canvas id="pieChart"></canvas></div>
+        <div class="chart-box"><canvas id="doughnutChart"></canvas></div>
+        <div class="chart-box"><canvas id="horizontalBar"></canvas></div>
+        <div class="chart-box"><canvas id="radarChart"></canvas></div>
+        <div class="chart-box"><canvas id="scatterChart"></canvas></div>
+        <div class="chart-box"><canvas id="polarChart"></canvas></div>
+        <div class="chart-box"><canvas id="mixedChart"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="comparisonGraph"></canvas>
+    </div>
+
+    <script>
+      let charts = [];
+
+      function generateDashboard() {
+        charts.forEach((c) => c.destroy());
+        charts = [];
+
+        const rows = document.querySelectorAll("#dataTable tr");
+
+        let players = [],
+          runs = [],
+          balls = [],
+          fours = [],
+          sixes = [],
+          strikeRate = [];
+
+        rows.forEach((row) => {
+          const cells = row.querySelectorAll("input");
+          players.push(cells[0].value);
+          runs.push(+cells[1].value);
+          balls.push(+cells[2].value);
+          fours.push(+cells[3].value);
+          sixes.push(+cells[4].value);
+          strikeRate.push(((cells[1].value / cells[2].value) * 100).toFixed(1));
+        });
+
+        charts.push(
+          new Chart(barChart, {
+            type: "bar",
+            data: {
+              labels: players,
+              datasets: [{ label: "Runs", data: runs }],
+            },
+          }),
+        );
+
+        charts.push(
+          new Chart(lineChart, {
+            type: "line",
+            data: {
+              labels: players,
+              datasets: [{ label: "Runs Trend", data: runs }],
+            },
+          }),
+        );
+
+        charts.push(
+          new Chart(pieChart, {
+            type: "pie",
+            data: { labels: players, datasets: [{ data: runs }] },
+          }),
+        );
+
+        charts.push(
+          new Chart(doughnutChart, {
+            type: "doughnut",
+            data: { labels: players, datasets: [{ data: balls }] },
+          }),
+        );
+
+        charts.push(
+          new Chart(horizontalBar, {
+            type: "bar",
+            data: {
+              labels: players,
+              datasets: [{ label: "Strike Rate", data: strikeRate }],
+            },
+            options: { indexAxis: "y" },
+          }),
+        );
+
+        charts.push(
+          new Chart(radarChart, {
+            type: "radar",
+            data: {
+              labels: players,
+              datasets: [
+                { label: "Runs", data: runs },
+                { label: "Balls", data: balls },
+              ],
+            },
+          }),
+        );
+
+        charts.push(
+          new Chart(scatterChart, {
+            type: "scatter",
+            data: {
+              datasets: [
+                {
+                  label: "Runs vs Balls",
+                  data: runs.map((r, i) => ({ x: balls[i], y: r })),
+                },
+              ],
+            },
+          }),
+        );
+
+        charts.push(
+          new Chart(polarChart, {
+            type: "polarArea",
+            data: { labels: players, datasets: [{ data: fours }] },
+          }),
+        );
+
+        charts.push(
+          new Chart(mixedChart, {
+            data: {
+              labels: players,
+              datasets: [
+                { type: "bar", label: "Runs", data: runs },
+                { type: "line", label: "Strike Rate", data: strikeRate },
+              ],
+            },
+          }),
+        );
+      }
+      new Chart(document.getElementById("comparisonGraph"), {
+        type: "line",
+        data: {
+          labels: [
+            0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150,
+          ],
+          datasets: [
+            {
+              label: "Player 1",
+              data: [
+                0, 6, 12, 20, 28, 35, 45, 55, 65, 78, 92, 108, 125, 140, 152,
+                160,
+              ],
+              borderWidth: 3,
+              tension: 0.4,
+            },
+            {
+              label: "Player 2",
+              data: [
+                0, 10, 18, 26, 36, 48, 58, 68, 76, 88, 100, 112, 124, 138, 150,
+                158,
+              ],
+              borderWidth: 3,
+              tension: 0.4,
+            },
+            {
+              label: "Player 3",
+              data: [
+                0, 4, 9, 15, 22, 30, 38, 46, 55, 65, 78, 90, 105, 118, 132, 145,
+              ],
+              borderWidth: 3,
+              tension: 0.4,
+            },
+          ],
+        },
+        options: {
+          plugins: {
+            title: {
+              display: true,
+              text: "Runs vs Balls Comparison (3 Players)",
+            },
+          },
+          scales: {
+            x: {
+              title: { display: true, text: "Balls" },
+            },
+            y: {
+              title: { display: true, text: "Runs" },
+            },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>
